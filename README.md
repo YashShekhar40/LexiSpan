@@ -1,26 +1,103 @@
-# 📊 LexiSpan: Interval Graph Analytics & Lex-DFS Visualizer
+# LexiSpan
 
-**LexiSpan** is an interactive web-based algorithmic workbench designed to analyze and visualize **Interval Graphs** and their underlying structural properties. 
+Full-stack visualization and analysis of **Interval Graphs** using **Lexicographic Depth-First Search (Lex-DFS)**.
 
-While core graph problems like *Maximum Independent Set*, *Minimum Vertex Cover*, *Maximum Clique*, and *Graph Coloring* are NP-hard on arbitrary graphs, interval graphs belong to the class of **perfect graphs**—allowing these problems to be solved in linear time $O(V + E)$ or $O(N \log N)$ using **Lexicographic Depth-First Search (Lex-DFS)** and greedy endpoint processing.
+## Features
 
----
+- Build an interval graph from 1D intervals `[start, end]` (manual, bulk paste, or random)
+- Interactive timeline editor (drag / resize intervals)
+- SVG graph view with Lex-DFS focus highlighting
+- Step-by-step Lex-DFS debugger with auto-play and keyboard shortcuts (← → Space)
+- Solvers (interval / Lex-DFS based, near-linear):
+  - **MIS** — maximum independent set (earliest-finish greedy)
+  - **MVC** — minimum vertex cover (`|V| − |MIS|`)
+  - **Max Clique** — sweep-line peak overlap depth
+  - **Chromatic number** — PEO / left-endpoint greedy coloring (`χ = ω`)
+- Algorithm comparison panel with complexities and graph identities
+- Export analysis as JSON
+- Input validation with error/warning feedback
 
-### 🔑 Key Features
+## Stack
 
-* 📐 **Interactive Timeline & Graph Construction:** Drag, edit, and generate overlapping 1D interval sets and watch the corresponding intersection graph construct in real time.
-* 🔍 **Lexicographic DFS Engine:** Computes a perfect elimination ordering (PEO) to optimize graph operations.
-* ⚡ **Polynomial-Time Solvers:**
-  * **Maximum Independent Set (MIS):** Identifies the largest subset of mutually non-overlapping intervals.
-  * **Minimum Vertex Cover (MVC):** Leverages Gallai's Theorem ($|MVC| = |V| - |MIS|$) for exact minimum coverage.
-  * **Maximum Clique Size ($\omega(G)$):** Computes peak temporal overlap density.
-  * **Chromatic Number ($\chi(G)$):** Optimal graph coloring using Lex-DFS greedy vertex coloring ($\chi(G) = \omega(G)$).
-* ⚙️ **Algorithmic Debugger:** Step-by-step visual execution of the traversal and greedy selection passes.
+- **Frontend:** Next.js 15 (App Router), React 19, Tailwind CSS v4, SVG
+- **Algorithms:** Pure TypeScript in `src/lib`
+- **API:** `POST /api/analyze`, `GET /api/health`
 
----
+## Quick start
 
-### 🛠️ Tech Stack
+```bash
+cd LexiSpan
+npm install
+npm run dev
+```
 
-* **Frontend:** Next.js (React), TypeScript, Tailwind CSS
-* **Visualization:** HTML5 Canvas / D3.js (Interactive Interval & Graph renders)
-* **Algorithms:** Pure TypeScript / Python Lex-DFS & Intersection Engine
+Open [http://localhost:3000](http://localhost:3000).
+
+```bash
+npm test      # algorithm unit tests
+npm run lint  # ESLint (src only)
+npm run build # production build
+```
+
+## API
+
+### Health check
+
+```bash
+curl http://localhost:3000/api/health
+```
+
+### Analyze intervals
+
+```bash
+curl -X POST http://localhost:3000/api/analyze \
+  -H 'Content-Type: application/json' \
+  -d '{"text":"A: [1,5]\\nB: [2,8]\\nC: [6,10]"}'
+```
+
+Body options:
+
+| Field | Description |
+|-------|-------------|
+| `intervals` | Array of `{ id, label, start, end }` |
+| `text` | Bulk lines like `A: [1,5]` or `2, 8` |
+| `random` | Integer count of random intervals |
+
+## Project layout
+
+```
+src/lib/
+  types.ts            # Interval, Vertex, Edge, results
+  interval-graph.ts   # Overlap → graph
+  lex-dfs.ts          # Lexicographic DFS + steps
+  solvers.ts          # MIS, MVC, clique, coloring
+  generators.ts       # Parse / random / analyze pipeline
+  validation.ts       # Input validation
+  serialize.ts        # JSON export helpers
+src/components/
+  IntervalInputPanel  # Manual + bulk input
+  TimelineEditor      # Drag/resize SVG timeline
+  GraphVisualization  # Circular graph layout
+  AlgorithmDebugger   # Lex-DFS stepper
+  MetricsPanel        # MIS/MVC/clique/color cards
+  ComparisonPanel     # Complexity + identities
+src/app/api/
+  analyze/route.ts    # POST analysis endpoint
+  health/route.ts     # GET health check
+```
+
+## Algorithms (brief)
+
+Interval graphs are chordal. Lex-DFS yields an ordering compatible with a perfect elimination scheme. Classic identities used here:
+
+- α(G) via activity-selection style greedy on right endpoints — **O(n log n)**
+- β(G) = |V| − α(G) for vertex cover
+- ω(G) = maximum concurrent depth on the line — **O(n log n)**
+- χ(G) = ω(G) via greedy coloring along a PEO / start order
+
+## Keyboard shortcuts
+
+| Key | Action |
+|-----|--------|
+| `←` / `→` | Previous / next Lex-DFS step |
+| `Space` | Toggle auto-play |
