@@ -101,3 +101,13 @@ Interval graphs are chordal. Lex-DFS yields an ordering compatible with a perfec
 |-----|--------|
 | `←` / `→` | Previous / next Lex-DFS step |
 | `Space` | Toggle auto-play |
+
+## Deployment (GitHub Pages)
+
+Pushing to `main` triggers [deploy.yml](.github/workflows/deploy.yml), which runs tests/lint/typecheck and exports a static build (`STATIC_EXPORT=true`) to GitHub Pages (client-side analysis only; `/api/*` routes are excluded from the static export).
+
+In your GitHub repository settings, set **Settings → Pages → Source** to **GitHub Actions**.
+
+## License
+
+Licensed under the [MIT License](LICENSE).
